@@ -154,6 +154,12 @@ main h2::before{counter-increment:s;content:"0" counter(s);display:block;margin-
 .js .rv.in{opacity:1;translate:0 0}
 nav.top li.cv{margin-left:auto}
 nav.top li.cv a{color:var(--rose)}
+.hero .wrap{width:100%}
+body:not(:has(.showcase figure)) nav.top li:has(a[href="#showcase"]){display:none}
+.mailrow{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;margin-bottom:1.5rem}
+.mailrow .mail{margin:0}
+.btn.copy{gap:.55rem;background:none;color:var(--lily);cursor:pointer}
+.btn.copy.done{border-color:var(--rose);color:var(--rose)}
 </style>
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.className+=" js"</script>
 </head>
@@ -277,7 +283,10 @@ nav.top li.cv a{color:var(--rose)}
   <div class="wrap">
     <h2>Let’s talk</h2>
     <p style="max-width:34rem;margin:0 0 1.5rem">I’m open to game studio internships. Send me a message and I’ll reply as soon as I can.</p>
-    <a class="mail" href="mailto:syahruldp0110@gmail.com">syahruldp0110@gmail.com</a>
+    <div class="mailrow">
+      <a class="mail" href="mailto:syahruldp0110@gmail.com">syahruldp0110@gmail.com</a>
+      <button class="btn copy" type="button" data-copy="syahruldp0110@gmail.com" aria-live="polite"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/></svg><span>Copy email</span></button>
+    </div>
     <div class="btns">
       <a class="btn main" href="mailto:syahruldp0110@gmail.com">Send an email</a>
       <a class="btn" href="https://github.com/Rull505">GitHub</a>
@@ -340,6 +349,29 @@ nav.top li.cv a{color:var(--rose)}
   },{threshold:.15});
   document.querySelectorAll('.skill,.proj,.facts li,.shots figure,#contact .wrap').forEach(function(el){
     el.classList.add('rv');io.observe(el);
+  });
+})();
+</script>
+<script>
+(function(){
+  var b=document.querySelector('.copy');if(!b)return;
+  var label=b.querySelector('span'),t;
+  function done(ok){
+    label.textContent=ok?'Copied!':'Press Ctrl+C to copy';
+    b.classList.toggle('done',ok);clearTimeout(t);
+    t=setTimeout(function(){label.textContent='Copy email';b.classList.remove('done')},1800);
+  }
+  function fallback(txt){
+    var a=document.createElement('textarea');a.value=txt;a.setAttribute('readonly','');
+    a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){}
+    a.remove();done(ok);
+  }
+  b.addEventListener('click',function(){
+    var txt=b.dataset.copy;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){done(true)},function(){fallback(txt)});
+    }else fallback(txt);
   });
 })();
 </script>
