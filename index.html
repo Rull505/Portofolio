@@ -35,7 +35,7 @@ section{padding:4.5rem 0 1rem}
 
 /* hero */
 .hero{position:relative;min-height:92svh;display:flex;align-items:flex-end;padding:3rem 0 3.5rem;overflow:hidden}
-.pond{position:absolute;right:-7vw;top:8vmin;width:min(80vmin,34rem);aspect-ratio:1;pointer-events:none}
+.pond{position:absolute;right:-2vw;top:8vmin;width:min(80vmin,34rem);aspect-ratio:1;pointer-events:none}
 .pond i{position:absolute;inset:0;border:3px solid var(--reed);border-radius:50%;opacity:0;animation:ripple 7.2s steps(9) infinite}
 .pond i:nth-child(2){animation-delay:2.4s}.pond i:nth-child(3){animation-delay:4.8s}
 .pad{position:absolute;left:42%;top:44%;width:16%;aspect-ratio:1;background:var(--silt);border:3px solid var(--reed);border-radius:50%;clip-path:polygon(0 0,100% 0,100% 40%,56% 50%,100% 60%,100% 100%,0 100%)}
@@ -160,6 +160,8 @@ body:not(:has(.showcase figure)) nav.top li:has(a[href="#showcase"]){display:non
 .mailrow .mail{margin:0}
 .btn.copy{gap:.55rem;background:none;color:var(--lily);cursor:pointer}
 .btn.copy.done{border-color:var(--rose);color:var(--rose)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
 </style>
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.className+=" js"</script>
 </head>
@@ -302,6 +304,10 @@ body:not(:has(.showcase figure)) nav.top li:has(a[href="#showcase"]){display:non
 <footer>
   <div class="wrap">Syahrul Dwi Priyanto, Game Technology, Politeknik Elektronika Negeri Surabaya. 2026.<br>Thanks for stopping by the pond.</div>
 </footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@11.11.17/dist/motion.js"></script>
 <script>
 (function(){
   var hero=document.querySelector('.hero');
@@ -331,8 +337,8 @@ body:not(:has(.showcase figure)) nav.top li:has(a[href="#showcase"]){display:non
     });
   }
   addEventListener('scroll',onScroll,{passive:true});onScroll();
-  up.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
-  if(reduce||!('IntersectionObserver' in window))return;
+  up.addEventListener('click',function(){if(window.__lenis)window.__lenis.scrollTo(0);else scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+  if(reduce||!('IntersectionObserver' in window)||(window.gsap&&window.ScrollTrigger))return;
   function count(li){
     var t=li.firstChild;if(!t||t.nodeType!==3)return;
     var m=t.nodeValue.match(/^(\d+)(.*)$/);if(!m)return;
@@ -373,6 +379,72 @@ body:not(:has(.showcase figure)) nav.top li:has(a[href="#showcase"]){display:non
       navigator.clipboard.writeText(txt).then(function(){done(true)},function(){fallback(txt)});
     }else fallback(txt);
   });
+})();
+</script>
+<script>
+(function(){
+  if(!window.gsap||!window.ScrollTrigger||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* Lenis: smooth scroll, synced with ScrollTrigger */
+  if(window.Lenis){
+    var lenis=new Lenis({lerp:.1});window.__lenis=lenis;
+    lenis.on('scroll',ScrollTrigger.update);
+    gsap.ticker.add(function(t){lenis.raf(t*1000)});
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function(a){
+      a.addEventListener('click',function(e){
+        var id=a.getAttribute('href'),el=id.length>1&&document.querySelector(id);
+        if(!el)return;e.preventDefault();lenis.scrollTo(el,{offset:-56});
+      });
+    });
+  }
+
+  /* Motion: hero intro on load */
+  if(window.Motion&&Motion.animate){
+    var kids=document.querySelectorAll('.hero .wrap>*');
+    kids.forEach(function(k){k.style.opacity=0});
+    Motion.animate(kids,{opacity:[0,1],y:[28,0]},{delay:Motion.stagger(.09),duration:.8,ease:[.22,1,.36,1]});
+  }
+
+  /* GSAP + ScrollTrigger */
+  gsap.to('.pond',{yPercent:30,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('.hero .wrap',{y:-60,opacity:.25,ease:'none',scrollTrigger:{trigger:'.hero',start:'center top',end:'bottom top',scrub:true}});
+
+  gsap.utils.toArray('main h2').forEach(function(h){
+    gsap.from(h,{y:40,opacity:0,duration:.8,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:h,start:'top 88%',once:true}});
+  });
+
+  document.querySelectorAll('#about .wrap>p').forEach(function(p){
+    if(p.children.length)return;
+    var words=p.textContent.trim().split(/\s+/);
+    p.setAttribute('aria-label',words.join(' '));p.textContent='';
+    words.forEach(function(w,i){
+      var s=document.createElement('span');s.className='w';s.setAttribute('aria-hidden','true');s.textContent=w;
+      p.appendChild(s);if(i<words.length-1)p.appendChild(document.createTextNode(' '));
+    });
+    gsap.fromTo(p.querySelectorAll('.w'),{opacity:.15},{opacity:1,stagger:.05,ease:'none',scrollTrigger:{trigger:p,start:'top 85%',end:'bottom 55%',scrub:true}});
+  });
+
+  function count(li){
+    var t=li.firstChild;if(!t||t.nodeType!==3)return;
+    var m=t.nodeValue.match(/^(\d+)(.*)$/);if(!m)return;
+    var o={v:0},rest=m[2];t.nodeValue='0'+rest;
+    gsap.to(o,{v:+m[1],duration:1.1,ease:'power1.out',onUpdate:function(){t.nodeValue=Math.round(o.v)+rest}});
+  }
+  gsap.utils.toArray('.facts li').forEach(function(li,i){
+    gsap.from(li,{opacity:0,y:30,duration:.7,delay:i*.1,ease:'power3.out',clearProps:'transform,opacity',
+      scrollTrigger:{trigger:li,start:'top 90%',once:true,onEnter:function(){count(li)}}});
+  });
+
+  var cards=gsap.utils.toArray('.skill,.proj,.shots figure');
+  gsap.set(cards,{opacity:0,y:50});
+  ScrollTrigger.batch(cards,{start:'top 90%',once:true,onEnter:function(b){
+    gsap.to(b,{opacity:1,y:0,duration:.8,stagger:.12,ease:'power3.out',overwrite:true,clearProps:'transform,opacity'});
+  }});
+  gsap.from('#contact .wrap',{y:40,opacity:0,duration:.8,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:'#contact',start:'top 80%',once:true}});
+
+  addEventListener('load',function(){ScrollTrigger.refresh()});
 })();
 </script>
 </body>
